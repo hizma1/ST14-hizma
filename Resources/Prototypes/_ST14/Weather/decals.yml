@@ -1,0 +1,19 @@
+# Marks the weather leaves on the ground: lightning burns stay
+
+- type: decal
+  id: ST14WeatherScorch1
+  sprite:
+    sprite: /Textures/_ST14/Effects/Weather/scorch.rsi
+    state: scorch1
+
+- type: decal
+  id: ST14WeatherScorch2
+  sprite:
+    sprite: /Textures/_ST14/Effects/Weather/scorch.rsi
+    state: scorch2
+
+- type: decal
+  id: ST14WeatherScorch3
+  sprite:
+    sprite: /Textures/_ST14/Effects/Weather/scorch.rsi
+    state: scorch3

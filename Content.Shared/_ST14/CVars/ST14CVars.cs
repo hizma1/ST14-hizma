@@ -5,6 +5,13 @@ namespace Content.Shared._ST14.CCVar;
 [CVarDefs]
 public static partial class ST14CVars
 {
+    /// <summary>
+    /// There is no passenger in the war: a character that wants it gets the basic job of its side instead, a new
+    /// player starts as a trooper. Off in the tests, their stations hand out passengers
+    /// </summary>
+    public static readonly CVarDef<bool> NoPassenger =
+        CVarDef.Create("st14.no_passenger", true, CVar.SERVER | CVar.REPLICATED);
+
     //game-wide st14 difficulty cvar
     public static readonly CVarDef<float> DifficultyMultiplier =
         CVarDef.Create("st14.difficulty_multiplier", 1f, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
@@ -34,10 +41,11 @@ public static partial class ST14CVars
         CVarDef.Create("st14.hub_debug", false, CVar.CLIENTONLY);
 
     /// <summary>
-    /// Forces a lobby theme by id, for example ST14Arachnids, empty picks it from the selected character
+    /// Forces a lobby theme by id for a preview, for example ST14Arachnids, empty picks it from the selected character.
+    /// Lives until the client closes: a saved value would switch the automatic theme off for good
     /// </summary>
     public static readonly CVarDef<string> LobbyTheme =
-        CVarDef.Create("st14.lobby_theme", string.Empty, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("st14.lobby_theme_preview", string.Empty, CVar.CLIENTONLY);
 
     /// <summary>
     /// Supporter perks picked on the support screen, sent to the server on connect. Empty means not picked
@@ -61,6 +69,12 @@ public static partial class ST14CVars
         CVarDef.Create("st14.hub_on_connect", true, CVar.CLIENTONLY);
 
     /// <summary>
+    /// Volume of bug footsteps, 0 to 1, set in the audio options
+    /// </summary>
+    public static readonly CVarDef<float> BugFootstepsVolume =
+        CVarDef.Create("st14.bug_footsteps_volume", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     /// War planet of the galaxy map the current rounds are fought on, the deaths of the round count in its target sector.
     /// Empty uses the only war planet when there is exactly one
     /// </summary>
@@ -73,4 +87,73 @@ public static partial class ST14CVars
     /// </summary>
     public static readonly CVarDef<bool> Atmospherics =
         CVarDef.Create("st14.atmospherics", false, CVar.SERVERONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Rounds are fought on the map of the war's target sector. Off, or with game.map set by hand, the stock map
+    /// rotation is used
+    /// </summary>
+    public static readonly CVarDef<bool> SectorRounds =
+        CVarDef.Create("st14.sector_rounds", true, CVar.SERVERONLY | CVar.ARCHIVE);
+    /// <summary>
+    /// Length of a day on the war planets, in minutes of real time: the planet turns once in this time and the day
+    /// and the night sweep over its sectors
+    /// </summary>
+    public static readonly CVarDef<float> DayLength =
+        CVarDef.Create("st14.day_length", 60f, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Shift of the turn of the planets as a share of a day, 0 to 1. The turn itself runs from the real clock, so every
+    /// round, the server and every client see the star in the same place; this only moves it
+    /// </summary>
+    public static readonly CVarDef<float> DayPhaseOffset =
+        CVarDef.Create("st14.day_phase_offset", 0f, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Weather and natural disasters in sector rounds
+    /// </summary>
+    public static readonly CVarDef<bool> SectorWeather =
+        CVarDef.Create("st14.sector_weather", true, CVar.SERVERONLY | CVar.ARCHIVE);
+
+
+    /// <summary>
+    /// Volume of gunshots, reloads and bullet hits, 0 to 1, set in the audio options
+    /// </summary>
+    public static readonly CVarDef<float> WeaponsVolume =
+        CVarDef.Create("st14.volume_weapons", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Volume of explosions and grenades, 0 to 1, set in the audio options
+    /// </summary>
+    public static readonly CVarDef<float> ExplosionsVolume =
+        CVarDef.Create("st14.volume_explosions", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Volume of weather and natural disasters, 0 to 1, set in the audio options
+    /// </summary>
+    public static readonly CVarDef<float> WeatherVolume =
+        CVarDef.Create("st14.volume_weather", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Volume of trooper voices and shouts, 0 to 1, set in the audio options
+    /// </summary>
+    public static readonly CVarDef<float> VoicesVolume =
+        CVarDef.Create("st14.volume_voices", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Volume of bug screams and attacks (their footsteps have their own slider), 0 to 1, set in the audio options
+    /// </summary>
+    public static readonly CVarDef<float> BugsVolume =
+        CVarDef.Create("st14.volume_bugs", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Volume of trooper and other footsteps, 0 to 1, set in the audio options
+    /// </summary>
+    public static readonly CVarDef<float> FootstepsVolume =
+        CVarDef.Create("st14.volume_footsteps", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Volume of drills, pump jacks and other machines, 0 to 1, set in the audio options
+    /// </summary>
+    public static readonly CVarDef<float> MachinesVolume =
+        CVarDef.Create("st14.volume_machines", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

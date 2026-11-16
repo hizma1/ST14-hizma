@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Administration.Managers;
 using Content.Server.Station.Components;
 using Content.Server.Station.Events;
+using Content.Shared._ST14.MainHub; // ST14
 using Content.Shared.Antag;
 using Content.Shared.CCVar;
 using Content.Shared.Preferences;
@@ -21,6 +22,7 @@ public sealed partial class ServerStationJobsSystem
     [Dependency] private IBanManager _banManager = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private AntagSelectionSystem _antag = default!;
+    [Dependency] private IPrototypeManager _st14Protos = default!; // ST14
 
     private int GetJobWeight(EntityUid station, JobPrototype job)
     {
@@ -289,6 +291,22 @@ public sealed partial class ServerStationJobsSystem
             {
                 // Pick a random overflow job from that station and remove banned roles
                 var overflows = GetOverflowJobs(station).Where(job => bannedRoles == null || !bannedRoles.Contains(job.Id)).ToList();
+
+                // ST14: the overflow job goes through the same checks as the chosen ones, a player bound to a side keeps to it
+                var allowed = overflows.Select(job => new ProtoId<JobPrototype>(job.Id)).ToList();
+                var candidates = new StationJobsGetCandidatesEvent(player, allowed);
+                RaiseLocalEvent(ref candidates);
+                overflows.RemoveAll(job => !allowed.Contains(job.Id));
+
+                // the basic job of the side of the character, not a random one of the open jobs
+                var fallback = ST14CharacterSide.FallbackJob(_st14Protos, profile.Species);
+                if (fallback != null && overflows.Contains(fallback.Value))
+                {
+                    assignedJobs.Add(player, (fallback.Value, station));
+                    break;
+                }
+                // ST14 end
+
                 _random.Shuffle(overflows);
 
                 // Stations with no overflow slots should simply get skipped over.

@@ -1,0 +1,27 @@
+# Sounds of the weather of the sector rounds, cut from the BOOM Library packs (see the attributions next to the files)
+
+- type: soundCollection
+  id: ST14WeatherGust
+  files:
+  - /Audio/_ST14/Weather/Wind/gust1.wav
+  - /Audio/_ST14/Weather/Wind/gust2.wav
+  - /Audio/_ST14/Weather/Wind/gust3.wav
+  - /Audio/_ST14/Weather/Wind/gust4.wav
+  - /Audio/_ST14/Weather/Wind/gust5.wav
+  - /Audio/_ST14/Weather/Wind/gust6.wav
+
+- type: soundCollection
+  id: ST14WeatherLightningStrike
+  files:
+  - /Audio/_ST14/Weather/Thunder/strike1.wav
+  - /Audio/_ST14/Weather/Thunder/strike2.wav
+  - /Audio/_ST14/Weather/Thunder/strike3.wav
+  - /Audio/_ST14/Weather/Thunder/strike4.wav
+
+- type: soundCollection
+  id: ST14WeatherThunder
+  files:
+  - /Audio/_ST14/Weather/Thunder/distant1.wav
+  - /Audio/_ST14/Weather/Thunder/distant2.wav
+  - /Audio/_ST14/Weather/Thunder/distant3.wav
+  - /Audio/_ST14/Weather/Thunder/distant4.wav

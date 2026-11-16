@@ -24,6 +24,7 @@ using Robust.Shared.Utility;
 using Robust.Shared;
 using YamlDotNet.RepresentationModel;
 using Content.Shared._ST14.Localization; // ST14
+using Content.Shared._ST14.MainHub; // ST14
 
 namespace Content.Shared.Preferences
 {
@@ -270,6 +271,7 @@ namespace Content.Shared.Preferences
 
             var pool = prototypeManager.EnumeratePrototypes<SpeciesPrototype>()
                 .Where(x => ignoredSpecies == null ? x.RoundStart : x.RoundStart && !ignoredSpecies.Contains(x.ID))
+                .Where(x => !ST14CharacterSide.IsBug(x.ID)) // ST14: a bug comes only from the war side, never by chance
                 .ToArray();
             var species = random.Pick(pool);
             return species;
@@ -638,6 +640,8 @@ namespace Content.Shared.Preferences
             var configManager = collection.Resolve<IConfigurationManager>();
             var prototypeManager = collection.Resolve<IPrototypeManager>();
 
+            Species = ST14CharacterSide.Migrate(prototypeManager, Species, JobPriorities); // ST14: bug characters from before the bug species
+
             if (!prototypeManager.TryIndex(Species, out var speciesPrototype) || speciesPrototype.RoundStart == false)
             {
                 Species = HumanoidCharacterProfile.DefaultSpecies;
@@ -652,13 +656,17 @@ namespace Content.Shared.Preferences
                 _ => Sex.Male // Invalid enum values.
             };
 
-            var voice = Voice;
-            if (!speciesPrototype.Voices.Contains(voice))
-                voice = speciesPrototype.DefaultSoundsBySex[(int)sex];
-
             // ensure the species can be that sex and their age fits the founds
             if (!speciesPrototype.Sexes.Contains(sex))
                 sex = speciesPrototype.Sexes[0];
+
+            // ST14: the voice must be one of the species and of the character's sex
+            var voice = Voice;
+            if (!speciesPrototype.Voices.Contains(voice) ||
+                prototypeManager.TryIndex(voice, out var voiceProto) && !voiceProto.ST14Fits(sex))
+            {
+                voice = speciesPrototype.DefaultSoundsBySex[(int)sex];
+            }
 
             var age = Math.Clamp(Age, speciesPrototype.MinAge, speciesPrototype.MaxAge);
 
@@ -707,6 +715,12 @@ namespace Content.Shared.Preferences
                 name = GetName(Species, gender);
             }
 
+            // ST14: a bug is called by its caste and a number, nothing else
+            if (ST14CharacterSide.IsBug(Species))
+                name = ST14CharacterSide.TryParseBugName(Name, out var bugNumber)
+                    ? ST14CharacterSide.ProfileBugName(bugNumber)
+                    : GetName(Species, gender);
+
             string flavortext;
             var maxFlavorTextLength = configManager.GetCVar(CCVars.MaxFlavorTextLength);
             if (FlavorText.Length > maxFlavorTextLength)
@@ -744,6 +758,10 @@ namespace Content.Shared.Preferences
                     JobPriority.High => true,
                     _ => false
                 }));
+
+            ST14CharacterSide.FilterJobs(prototypeManager, Species, priorities); // ST14: troopers and bugs take only their own jobs
+            if (configManager.GetCVar(Content.Shared._ST14.CCVar.ST14CVars.NoPassenger)) // ST14: no passenger in the war
+                ST14CharacterSide.ReplacePassenger(prototypeManager, Species, priorities);
 
             var hasHighPrio = false;
             foreach (var (key, value) in priorities)
@@ -836,6 +854,10 @@ namespace Content.Shared.Preferences
                 if (!protoManager.Resolve(traitProto.Category, out var category))
                     continue;
 
+                // ST14: disabilities and quirks are not offered to troopers
+                if (ST14CharacterSide.HiddenTraitCategories.Contains(category.ID))
+                    continue;
+
                 var existing = groups.GetOrNew(category.ID);
                 existing += traitProto.Cost;
 
@@ -861,6 +883,10 @@ namespace Content.Shared.Preferences
         /// working inside these non entity systems is a bit wack
         public static string GetName(string species, Gender gender)
         {
+            // ST14: bugs get their caste and a number
+            if (ST14CharacterSide.IsBug(species))
+                return ST14CharacterSide.RandomBugName(IoCManager.Resolve<IRobustRandom>());
+
             var namingSystem = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<NamingSystem>();
             return namingSystem.GetName(species, gender);
         }

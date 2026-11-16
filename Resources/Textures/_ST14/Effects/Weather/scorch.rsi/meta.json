@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "license": "All-Rights-Reserved",
+  "copyright": "Ground mark after a lightning strike, provided by the Starborne Troopers team",
+  "size": {
+    "x": 48,
+    "y": 48
+  },
+  "states": [
+    {
+      "name": "scorch1"
+    },
+    {
+      "name": "scorch2"
+    },
+    {
+      "name": "scorch3"
+    }
+  ]
+}

@@ -173,10 +173,8 @@ namespace Content.Client.Options.UI.Tabs
             InitToggleWalk();
             AddButton(ContentKeyFunctions.ToggleKnockdown);
 
+            // ST14: players cannot turn the camera, they zoom it with these keys and the mouse wheel, see ContentContexts
             AddHeader("ui-options-header-camera");
-            AddButton(EngineKeyFunctions.CameraRotateLeft);
-            AddButton(EngineKeyFunctions.CameraRotateRight);
-            AddButton(EngineKeyFunctions.CameraReset);
             AddButton(ContentKeyFunctions.ZoomIn);
             AddButton(ContentKeyFunctions.ZoomOut);
             AddButton(ContentKeyFunctions.ResetZoom);
@@ -229,7 +227,11 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.OpenCharacterMenu);
             AddButton(ContentKeyFunctions.OpenCraftingMenu);
             AddButton(ST14KeyFunctions.OpenEngineerBuildMenu); // ST14
+            AddButton(ST14KeyFunctions.Heartbeat); // ST14
             AddButton(ContentKeyFunctions.OpenGuidebook);
+            AddButton(ContentKeyFunctions.OpenBattleMap); // ST14
+            AddButton(ContentKeyFunctions.OpenSquads); // ST14
+            AddButton(ContentKeyFunctions.ST14MedicRespond); // ST14
             AddButton(ContentKeyFunctions.OpenInventoryMenu);
             AddButton(ContentKeyFunctions.OpenAHelp);
             AddButton(ContentKeyFunctions.OpenActionsMenu);

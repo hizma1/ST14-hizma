@@ -6,7 +6,7 @@ st14-hub-news-3 = Единственный хороший жук — мёртв�
 
 st14-hub-rules = Правила
 
-st14-hub-button-war = В бой!
+st14-hub-button-war = В лобби
 st14-hub-button-character = Персонаж
 st14-hub-button-observe = Наблюдать
 st14-hub-button-guidebook = Гайдбук
@@ -103,18 +103,10 @@ st14-hub-button-support = Поддержка
 st14-support-title = Поддержка проекта
 st14-support-status-header = Ваш статус
 st14-support-status-none = Нет подписки
-st14-support-status-none-text = Подписка на Boosty помогает серверу жить и развиваться. Уровни и их привилегии — справа, на каждой вкладке видно, что откроет подписка.
-st14-support-status-active-text = Спасибо за поддержку! Привилегии вашего уровня отмечены справа зелёным.
 st14-support-boosty = Поддержать на Boosty
-st14-support-boosty-note = [color=#9A9488]Откроется страница boosty.to/corvaxcolonialmarines в браузере.[/color]
-st14-support-perks-header = Привилегии подписчиков
-st14-support-tab-tiers = Уровни
-st14-support-tab-colours = Цвета
 st14-support-tab-naming = Имя предмета
 st14-support-tab-figurine = Фигурка
 st14-support-tab-cosmetics = Косметика
-st14-support-tier-price = { $price } ₽ в месяц · + чат в Discord
-st14-support-tier-previous = Всё из предыдущих уровней
 st14-support-tier-current = Ваш уровень
 st14-support-tier-included = Доступно
 st14-support-tier-locked = Закрыто
@@ -128,13 +120,6 @@ st14-support-tier-3-perk-2 = Игровая фигурка одного из в�
 st14-support-tier-3-perk-3 = Небольшой индивидуальный набор косметических предметов
 st14-support-tier-4-perk-1 = Упоминание в конце раунда
 st14-support-tier-4-perk-2 = Эксклюзивный набор косметики
-st14-support-perk-open = ✓ { $perk } — доступно
-st14-support-perk-locked = { $perk } — нужен Sponsorship { $tier }
-st14-support-perk-ooc = Цвет имени в OOC
-st14-support-perk-ghost = Цвет призрака
-st14-support-perk-naming = Имя предмета
-st14-support-perk-figurine = Фигурка персонажа
-st14-support-perk-cosmetics = Набор косметики
 st14-support-ooc-preview = OOC: { $name }: Всем привет, служба гарантирует гражданство!
 st14-support-nickname-placeholder = Введите кличку оружия
 st14-support-nickname-default = Кличка
@@ -155,15 +140,10 @@ st14-sponsor-command-arg-player = [ник]
 st14-weapon-nickname = { $weapon } «{ $nickname }»
 st14-support-nickname-save = Сохранить кличку
 st14-support-subtitle = Служба гарантирует гражданство, а поддержка — привилегии
-st14-support-how-header = Как получить
-st14-support-how-text = 1. Оформите подписку на Boosty кнопкой ниже.
-    2. Сообщите администрации свой ник в игре (привязка аккаунта скоро будет автоматической).
-    3. Привилегии уровня включатся на сервере.
 st14-support-colours-text = Цвета сохраняются сразу и включаются в игре, если позволяет уровень подписки.
 st14-support-figurine-title = Фигурка вашего персонажа
 st14-support-soon = Скоро будет
 st14-support-cosmetics-text = Наборы косметики для Sponsorship III и Sponsorship IV сейчас в разработке и появятся в одном из ближайших обновлений.
-st14-support-tiers-hint = [color=#9A9488]Нажмите на карточку уровня, чтобы посмотреть его привилегии.[/color]
 st14-support-tier-includes = Включает всё из уровня { $tier }
 st14-support-tier-max = Максимум
 st14-support-ooc-other-1 = OOC: Rico: Кто идёт на Клендату?
@@ -171,3 +151,35 @@ st14-support-ooc-other-2 = OOC: Dizzy: Служба гарантирует гр�
 st14-support-pick-colour = Выберите цвет
 st14-support-weapons-header = Оружие
 st14-support-figurine-note = [color=#9A9488]Фигурка обновляется, когда вы меняете персонажа или его одежду в персонализации.[/color]
+st14-support-open-perks = Привилегии
+st14-support-tier-month = в месяц · + чат в Discord
+st14-support-step-1 = Оформите подписку на Boosty
+st14-support-step-2 = Сообщите администрации свой ник в игре
+st14-support-step-3 = Привилегии уровня включатся на сервере
+st14-support-boosty-link = boosty.to/corvaxcolonialmarines
+st14-support-perks-of = Привилегии { $tier }
+st14-support-tab-ooc = Цвет в OOC
+st14-support-tab-ghost = Цвет призрака
+st14-support-tab-mention = Упоминание
+st14-support-mention-title = Раунд окончен
+st14-support-mention-thanks = Федерация благодарит за поддержку проекта:
+st14-support-mention-text = В титрах в конце каждого раунда ваш ник идёт первым среди поддержавших проект, крупно и в цвете вашего уровня.
+
+# Names of the lobby backgrounds, shown at the bottom of the lobby
+st14-lobby-background-orbit = Орбита
+st14-lobby-background-headquarters = Штаб
+st14-lobby-background-horde = Орда
+st14-lobby-background-artist-terran-command = Starship Troopers: Terran Command
+st14-lobby-background-artist-unknown = неизвестен
+
+# End credits of a round
+st14-credits-title = КОНЕЦ РАУНДА
+st14-credits-round = Раунд { $id } · { $duration }
+st14-credits-supporters = Поддержали проект
+st14-credits-players = В ролях
+st14-credits-thanks = Спасибо за игру!
+st14-credits-skip = Пропустить
+st14-credits-faster = Быстрее
+st14-support-set-up = Настроить
+st14-support-how = Как получить
+st14-support-fair = Подписка — это благодарность проекту: только цвета, косметика и место в титрах. В бою она не помогает.

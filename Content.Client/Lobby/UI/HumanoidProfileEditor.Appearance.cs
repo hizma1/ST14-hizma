@@ -111,12 +111,14 @@ public sealed partial class HumanoidProfileEditor
         var speciesPrototype = _prototypeManager.Index(Profile.Species);
         var availableVoices = speciesPrototype.Voices;
 
-        _voices.AddRange(availableVoices.Select(protoId => _prototypeManager.Index(protoId)));
+        // ST14: only the voices of the character's sex
+        var sex = Profile.Sex;
+        _voices.AddRange(availableVoices.Select(protoId => _prototypeManager.Index(protoId)).Where(proto => proto.ST14Fits(sex)));
 
         if (_voices.All(proto => Profile?.Voice != proto.ID))
             SetVoice(speciesPrototype.DefaultSoundsBySex[(int)Profile.Sex]);
 
-        for (var i = 0; i < availableVoices.Count; i++)
+        for (var i = 0; i < _voices.Count; i++)
         {
             var name = Loc.GetString(_voices[i].VoiceSelectorName);
             VoiceButton.AddItem(name, i);
@@ -211,6 +213,7 @@ public sealed partial class HumanoidProfileEditor
     private void SetSpecies(string newSpecies)
     {
         Profile = Profile?.WithSpecies(newSpecies);
+        ST14OnSpeciesChanged(); // ST14: the other side's jobs go, the form shows what fits a trooper or a bug
         OnSkinColorOnValueChanged(); // Species may have special color prefs, make sure to update it.
         _markingsModel.OrganData = _markingManager.GetMarkingData(newSpecies);
         _markingsModel.ValidateMarkings();

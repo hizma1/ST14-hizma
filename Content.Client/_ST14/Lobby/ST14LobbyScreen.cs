@@ -7,7 +7,7 @@ using Content.Client.GameTicking;
 using Content.Client.Info;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
-using Content.Client.Voting.UI;
+using Content.Client.Message;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Robust.Client.ResourceManagement;
@@ -15,6 +15,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Client._ST14.Lobby;
@@ -55,13 +56,17 @@ public sealed partial class ST14LobbyScreen : Control
     private readonly Label _status;
     private readonly Label _name;
     private readonly Label _job;
+    private static readonly ProtoId<ST14HubScenePrototype> LobbyScene = "ST14LobbyOrbit";
+    private static readonly ProtoId<ST14HubScenePrototype> EditorScene = "ST14LobbyHeadquarters";
+    private readonly RichTextLabel _background = new();
+    private string? _backgroundShown;
 
     private bool _editorShown;
     private bool _infoShown;
     private ST14LobbyThemePrototype? _theme;
     private ST14LobbyFrame? _briefing;
     private ST14LobbyFrame? _dossier;
-    private ST14LobbyFrame? _links;
+    private Label? _linksTitle;
     private ST14LobbyFrame? _comms;
     private Button? _chatTab;
     private Button? _infoTab;
@@ -76,11 +81,11 @@ public sealed partial class ST14LobbyScreen : Control
         Name = ScreenName;
 
         _lobbyScene = new ST14AnimatedScene { ScanlineAlpha = 0.25f };
-        _lobbyScene.SetScene("ST14LobbyOrbit");
+        _lobbyScene.SetScene(LobbyScene);
         AddChild(_lobbyScene);
 
         _editorScene = new ST14AnimatedScene { ScanlineAlpha = 0.25f, Visible = false };
-        _editorScene.SetScene("ST14LobbyHeadquarters");
+        _editorScene.SetScene(EditorScene);
         AddChild(_editorScene);
 
         _status = ST14HubStyle.Label(cache, string.Empty, ST14HubFont.Medium, 15, ST14LobbyStyle.Text);
@@ -126,6 +131,12 @@ public sealed partial class ST14LobbyScreen : Control
         // the support screen of the main menu, also reachable from the lobby
         _support.OnBack += () => _support.Visible = false;
         AddChild(_support);
+
+        // no side in the war yet: the choice over everything, it cannot be skipped
+        if (_sideChoice != null)
+        {
+            AddChild(_sideChoice);
+        }
 
         _left.Play(new Vector2(-90, 0), 0.5f, 0.05f);
         _right.Play(new Vector2(90, 0), 0.5f, 0.12f);
@@ -191,10 +202,8 @@ public sealed partial class ST14LobbyScreen : Control
         name.FontColorOverride = ST14HubStyle.GoldLight;
         name.ClipText = true;
 
-        // AHelp, vote, settings, back to the main menu, leave
+        // AHelp, settings, back to the main menu, leave. The war has no player votes, the vote button stays hidden
         var buttons = new List<Control> { _lobby.AHelpButton };
-        if (_lobby.FindControl<VoteCallMenuButton>("CallVoteButton") is { } vote)
-            buttons.Add(vote);
         // our full screen settings instead of the stock options window, the stock button stays hidden in the old lobby
         var settings = new Button { Text = _lobby.OptionsButton.Text, StyleClasses = { "ButtonBig" } };
         settings.OnPressed += _ => _settings.Show();
@@ -209,7 +218,7 @@ public sealed partial class ST14LobbyScreen : Control
         support.OnPressed += _ => _support.Visible = true;
         buttons.Insert(0, support);
         buttons.AddRange(_lobby.HeaderContainer.Children.Where(c => c is BaseButton).ToList());
-        buttons.Add(_lobby.LeaveButton);
+        // leaving the server is only in the main menu
 
         foreach (var button in buttons)
         {
@@ -234,8 +243,10 @@ public sealed partial class ST14LobbyScreen : Control
         bar.AddChild(row);
 
         Move(_lobby.LobbySong, row);
-        Move(_lobby.LobbyBackground, row);
-        foreach (var label in new[] { _lobby.LobbySong, _lobby.LobbyBackground })
+        // the stock label names the random station art the server picked, not the scene behind the lobby
+        _lobby.LobbyBackground.Visible = false;
+        row.AddChild(_background);
+        foreach (var label in new Control[] { _lobby.LobbySong, _background })
         {
             label.VerticalAlignment = VAlignment.Center;
             label.HorizontalAlignment = HAlignment.Left;
@@ -287,6 +298,8 @@ public sealed partial class ST14LobbyScreen : Control
         var playtime = _lobby.PlaytimeComment;
         Move(playtime, briefing.Body);
 
+        column.AddChild(BuildSide());
+
         // votes pile up under the briefing and scroll when there are many
         var votesScroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
         column.AddChild(votesScroll);
@@ -297,15 +310,31 @@ public sealed partial class ST14LobbyScreen : Control
 
         if (_lobby.FindControl<LinkBanner>("LinkBanner") is { } links)
         {
-            var linksFrame = _links = new ST14LobbyFrame(_cache, Loc.GetString("st14-lobby-links"));
-            column.AddChild(linksFrame);
-            Move(links, linksFrame.Body);
-            links.HorizontalAlignment = HAlignment.Center;
+            // one slim strip as wide as its buttons: the caption and the links in a row
+            var strip = new PanelContainer { PanelOverride = ST14LobbyStyle.Glass(0.8f), HorizontalAlignment = HAlignment.Left };
+            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 10 };
+            strip.AddChild(row);
+            _linksTitle = ST14HubStyle.Label(_cache, Loc.GetString("st14-lobby-links").ToUpperInvariant(), ST14HubFont.SemiBold, 15,
+                ST14HubStyle.GoldLight);
+            _linksTitle.VAlign = Label.VAlignMode.Center;
+            row.AddChild(_linksTitle);
+            column.AddChild(strip);
+            Move(links, row);
+            links.VerticalAlignment = VAlignment.Center;
             links.Margin = new Thickness(0);
+
+            // no guidebook in Starborne Troopers: rules and updates stay
+            var guidebook = Loc.GetString("server-info-guidebook-button");
+            foreach (var buttons in links.Children)
+            {
+                foreach (var button in buttons.Children.OfType<Button>().Where(b => b.Text == guidebook))
+                {
+                    button.Visible = false;
+                }
+            }
         }
 
-        if (_lobby.FindControl<DevInfoBanner>("DevInfoBanner") is { } dev)
-            Move(dev, column);
+        // the credits banner stays hidden in the stock lobby, the links frame is the last thing in the column
 
         return column;
     }
@@ -478,6 +507,7 @@ public sealed partial class ST14LobbyScreen : Control
         _editorSlide.Arrange(UIBox2.FromDimensions(new Vector2(Gap, bodyTop), new Vector2(w - Gap * 2, bodyHeight)));
         _settings.Arrange(UIBox2.FromDimensions(Vector2.Zero, finalSize));
         _support.Arrange(UIBox2.FromDimensions(Vector2.Zero, finalSize));
+        _sideChoice?.Arrange(UIBox2.FromDimensions(Vector2.Zero, finalSize));
         return finalSize;
     }
 
@@ -509,6 +539,8 @@ public sealed partial class ST14LobbyScreen : Control
             }
         }
 
+        UpdateBackgroundLabel(editor ? EditorScene : _theme?.Scene ?? LobbyScene);
+
         if (editor && _lobby.CharacterSetupState.Children.FirstOrDefault(c => c is CharacterSetupGui) is CharacterSetupGui gui)
             _editor.Take(gui);
 
@@ -518,6 +550,26 @@ public sealed partial class ST14LobbyScreen : Control
 
         _infoTimer = 0.5f;
         UpdateInfo();
+    }
+
+    /// <summary>
+    /// "Фон лобби: name, автор: artist" for the scene that is behind the lobby now
+    /// </summary>
+    private void UpdateBackgroundLabel(ProtoId<ST14HubScenePrototype> scene)
+    {
+        if (_backgroundShown == scene.Id)
+            return;
+
+        _backgroundShown = scene.Id;
+        if (!_protoMan.TryIndex(scene, out var proto) || proto.Title is not { } title)
+        {
+            _background.SetMarkup(Loc.GetString("lobby-state-background-no-background-text"));
+            return;
+        }
+
+        _background.SetMarkup(Loc.GetString("lobby-state-background-text",
+            ("backgroundTitle", Loc.GetString(title)),
+            ("backgroundArtist", proto.Artist is { } artist ? Loc.GetString(artist) : Loc.GetString("st14-lobby-background-artist-unknown"))));
     }
 
     /// <summary>
@@ -539,6 +591,19 @@ public sealed partial class ST14LobbyScreen : Control
             return forcedTheme;
 
         var themes = _protoMan.EnumeratePrototypes<ST14LobbyThemePrototype>().ToList();
+
+        // a player bound to a side sees its lobby whatever their job priorities say
+        if (_entMan.System<ST14SideClientSystem>().Side is { } side)
+        {
+            return side == ST14GalaxyFaction.Arachnid && _protoMan.TryIndex(ST14GalaxyWarRules.BugTheme, out var bugs)
+                ? bugs
+                : themes.FirstOrDefault(t => t.Jobs.Count == 0);
+        }
+
+        // a bug character waits in the hive
+        if (profile != null && ST14CharacterSide.IsBug(profile.Species) && _protoMan.TryIndex(ST14GalaxyWarRules.BugTheme, out var hive))
+            return hive;
+
         var high = profile?.JobPriorities.FirstOrDefault(p => p.Value == JobPriority.High).Key;
         if (high is { } job && job != default && themes.FirstOrDefault(t => t.Jobs.Contains(job)) is { } jobTheme)
             return jobTheme;
@@ -551,7 +616,7 @@ public sealed partial class ST14LobbyScreen : Control
         var first = _theme == null;
         _theme = theme;
 
-        foreach (var (frame, key) in new[] { (_briefing, "briefing"), (_dossier, "dossier"), (_links, "links"),
+        foreach (var (frame, key) in new[] { (_briefing, "briefing"), (_dossier, "dossier"),
                      (_comms, _infoShown ? "server-info" : "radio") })
         {
             if (frame == null)
@@ -559,6 +624,12 @@ public sealed partial class ST14LobbyScreen : Control
 
             frame.Title.Text = Text(key);
             frame.Title.FontColorOverride = theme.Accent;
+        }
+
+        if (_linksTitle != null)
+        {
+            _linksTitle.Text = Text("links");
+            _linksTitle.FontColorOverride = theme.Accent;
         }
 
         if (_chatTab != null)
@@ -590,6 +661,41 @@ public sealed partial class ST14LobbyScreen : Control
         }
     }
 
+    private bool _sideCharacterRequested;
+
+    /// <summary>
+    /// The war side is picked first and everything after it belongs to that side: once the player picks it, a selected
+    /// character of the other side gives way to one of this side, and a new one is made if there is none yet.
+    /// A side the server bound by a first job changes nothing here
+    /// </summary>
+    private void FollowSide()
+    {
+        var sides = _entMan.System<ST14SideClientSystem>();
+        if (!sides.ChosenHere || !_prefs.ServerDataLoaded || _prefs.Preferences is not { } prefs || sides.Side is not { } side)
+            return;
+
+        var species = side == ST14GalaxyFaction.Arachnid ? ST14CharacterSide.BugSpecies.Id : (string) HumanoidCharacterProfile.DefaultSpecies;
+        if (prefs.SelectedCharacter is HumanoidCharacterProfile selected && selected.Species == species)
+            return;
+
+        foreach (var (slot, character) in prefs.Characters)
+        {
+            if (character is not HumanoidCharacterProfile profile || profile.Species != species)
+                continue;
+
+            _prefs.SelectCharacter(slot);
+            UserInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
+            return;
+        }
+
+        if (_sideCharacterRequested || _prefs.Settings is not { } settings || prefs.Characters.Count >= settings.MaxCharacterSlots)
+            return;
+
+        _sideCharacterRequested = true;
+        _prefs.CreateCharacter(sides.NewCharacter(_protoMan, IoCManager.Resolve<IRobustRandom>()));
+        UserInterfaceManager.GetUIController<LobbyUIController>().ReloadCharacterSetup();
+    }
+
     private string? _shownName;
     private string? _shownJob;
     private bool? _shownStarted;
@@ -599,6 +705,7 @@ public sealed partial class ST14LobbyScreen : Control
     /// </summary>
     private void UpdateInfo()
     {
+        FollowSide();
         var selected = _prefs.ServerDataLoaded ? _prefs.Preferences?.SelectedCharacter as HumanoidCharacterProfile : null;
         if (PickTheme(selected) is { } theme && theme != _theme)
             ApplyTheme(theme);
